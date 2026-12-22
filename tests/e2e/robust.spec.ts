@@ -293,6 +293,31 @@ test('the loupe looks at the picture, whatever its shape', async ({ page }) => {
   }
 });
 
+test('another picture opened before the encoder is there does not end up in the file', async ({
+  page,
+}) => {
+  // The encoder is slow to come, as over a slow connection.
+  await page.addInitScript(() => {
+    const post = Worker.prototype.postMessage as (this: Worker, ...a: unknown[]) => void;
+    const go = new Promise<void>((resolve) => Object.assign(window, { letItCome: resolve }));
+    Worker.prototype.postMessage = function (this: Worker, ...a: unknown[]) {
+      if ((a[0] as { do?: string }).do === 'start') void go.then(() => post.apply(this, a));
+      else post.apply(this, a);
+    };
+  });
+  const files: string[] = [];
+  page.on('download', (d) => files.push(d.suggestedFilename()));
+  await page.goto('./');
+  await open(page);
+  await page.locator('.chip[data-k="save"]').click();
+  await expect(page.locator('.chip[data-k="save"]')).toContainText('0%');
+  await open(page, 'other.png', await ramp(page, 200, 60));
+  await page.evaluate(() => (window as unknown as { letItCome: () => void }).letItCome());
+  await expect(page.locator('.viewer-msg')).toHaveText('中途换了图，上一张没有保存。');
+  await expect(page.locator('.chip[data-k="save"]')).toHaveText('下载 PNG');
+  expect(files).toEqual([]);
+});
+
 test('saving moves nothing', async ({ page }) => {
   await page.goto('./');
   await open(page);

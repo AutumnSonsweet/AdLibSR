@@ -208,7 +208,7 @@ describe('Upscaler', () => {
 
   it('saves a PNG with the very pixels of the result', async () => {
     const blob = await encodeResult(
-      sr,
+      () => sr,
       { input: { width: 96, height: 72 }, width: 192, height: 144, renderScale: 2 },
       7,
     );
@@ -222,7 +222,7 @@ describe('Upscaler', () => {
   it('saves a fractional size at exactly that size', async () => {
     let last = 0;
     const blob = await encodeResult(
-      sr,
+      () => sr,
       { input: { width: 96, height: 72 }, width: 250, height: 188, renderScale: 3 },
       7,
       (f) => {
@@ -586,8 +586,8 @@ describe('large pictures', () => {
 
   it('writes the same file to disk as in memory', async () => {
     const plan = { input: { width: 96, height: 72 }, width: 250, height: 188, renderScale: 3 };
-    const memory = await encodeResult(sr, plan, 1);
-    const disk = await encodeResult(sr, plan, 1, undefined, 0);
+    const memory = await encodeResult(() => sr, plan, 1);
+    const disk = await encodeResult(() => sr, plan, 1, undefined, 0);
     expect(disk).toBeInstanceOf(File);
     expect(disk.type).toBe('image/png');
     expect(new Uint8Array(await disk.arrayBuffer())).toEqual(

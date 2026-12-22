@@ -427,10 +427,13 @@ export class Viewer {
     this.update();
     try {
       const { plan, seed } = result;
-      const blob = await this.engine.persist(() => {
+      const take = () => {
         if (this.pic !== pic) throw new Superseded('another picture took its place');
-        return encodeResult(
-          this.engine.hold(pic, pic.source),
+        return this.engine.hold(pic, pic.source);
+      };
+      const blob = await this.engine.persist(() =>
+        encodeResult(
+          take,
           {
             input: pic.source,
             width: plan.width,
@@ -442,8 +445,8 @@ export class Viewer {
             this.saving = f;
             this.update();
           },
-        );
-      });
+        ),
+      );
       download(blob, resultName(pic.name, plan, seed));
       sweepDiskLater();
     } catch (e) {

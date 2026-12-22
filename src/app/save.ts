@@ -20,9 +20,13 @@ const DISK_PIXELS = 4096 * 4096;
 /** Bands rendered ahead of the encoder. */
 const AHEAD = 2;
 
-/** The PNG of a result. `onProgress` gets the fraction done, from 0 to 1. */
+/**
+ * The PNG of a result. `take` gives the upscaler with the picture in it, once the encoder is there:
+ * that may take a while, and another picture may have come by then. `onProgress` gets the fraction
+ * done, from 0 to 1.
+ */
 export async function encodeResult(
-  up: Upscaler,
+  take: () => Upscaler,
   plan: SavePlan,
   seed: number,
   onProgress: (fraction: number) => void = () => {},
@@ -36,7 +40,7 @@ export async function encodeResult(
   };
   const encoder = await startEncoder(size, plan.width * plan.height > diskPixels);
   try {
-    await up.readBands({ scale: plan.renderScale, seed }, async (y, rows, rgba) => {
+    await take().readBands({ scale: plan.renderScale, seed }, async (y, rows, rgba) => {
       await encoder.addRows(rgba, rows);
       onProgress((y + rows) / size.fromHeight);
     });
