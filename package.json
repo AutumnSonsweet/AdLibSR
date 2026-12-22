@@ -1,0 +1,36 @@
+{
+  "name": "adlibsr",
+  "version": "0.0.0",
+  "description": "Real-time generative super-resolution that also removes mosaics, without a neural network.",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "check": "biome check .",
+    "format": "biome check --write .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:unit": "vitest run --project unit",
+    "test:gpu": "vitest run --project gpu",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.10",
+    "@playwright/test": "1.65.2",
+    "@types/node": "^24.19.4",
+    "@vitest/browser-playwright": "5.1.2",
+    "typescript": "^7.0.2",
+    "vite": "8.4.2",
+    "vitest": "5.1.2"
+  },
+  "overrides": {
+    "playwright": "1.65.2",
+    "playwright-core": "1.65.2"
+  }
+}
